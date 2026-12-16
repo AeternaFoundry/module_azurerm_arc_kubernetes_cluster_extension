@@ -52,6 +52,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.arc_kubernetes_cluster_extensions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cluster_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.arc_kubernetes_cluster_extensions : (
         length(v.extension_type) > 0
       )
     ])
@@ -63,7 +71,7 @@ EOT
         contains(["SystemAssigned"], v.identity.type)
       )
     ])
-    error_message = "must be one of: SystemAssigned"
+    error_message = "must be one of: \"SystemAssigned\""
   }
   validation {
     condition = alltrue([
@@ -113,6 +121,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
